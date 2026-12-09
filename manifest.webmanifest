@@ -1,0 +1,21 @@
+{
+  "name": "Remanência — Inspeções de campo",
+  "short_name": "Remanência",
+  "description": "Organize visitas, checklists e evidências para equipes técnicas de campo.",
+  "lang": "pt-BR",
+  "start_url": "/?login=1",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#F8F6F2",
+  "theme_color": "#F8F6F2",
+  "categories": ["business", "productivity"],
+  "icons": [
+    {
+      "src": "/assets/app-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
