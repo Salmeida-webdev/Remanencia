@@ -1,19 +1,18 @@
-const CACHE = "remanencia-shell-v11";
+const CACHE = "remanencia-shell-v12";
 const ICON_ASSETS = [
-  "calendar", "map", "clock", "check", "clipboard", "cloud", "wifi", "offline", "search", "export", "plus",
+  "calendar", "map", "check", "clipboard", "cloud", "wifi", "offline", "search", "export", "plus",
   "camera", "alert", "back", "home", "list", "review", "user", "send", "spark", "building", "shield",
   "file", "sync", "checkCircle", "x", "chevron", "pin", "download", "close", "arrowUp", "tool", "route"
 ].map(name => `/assets/icons/${name}.png`);
 const SHELL = [
   "/",
   "/index.html",
-  "/styles.css?v=9",
-  "/app.js?v=11",
+  "/styles.css?v=10",
+  "/app.js?v=12",
   "/config.js",
   "/manifest.webmanifest",
   "/assets/remanencia-logo.png",
   "/assets/remanencia-logo-light.png",
-  "/assets/hero-field-inspection.webp",
   "/assets/inspection-contact-sheet.webp",
   "/assets/evidence-contact-sheet.webp",
   "/assets/app-icon-192.png",

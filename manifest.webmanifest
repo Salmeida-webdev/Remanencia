@@ -2,6 +2,7 @@
   "name": "Remanência — Inspeções de campo",
   "short_name": "Remanência",
   "description": "Organize visitas, checklists e evidências para equipes técnicas de campo.",
+  "id": "/",
   "lang": "pt-BR",
   "start_url": "/?login=1",
   "scope": "/",
@@ -12,9 +13,15 @@
   "categories": ["business", "productivity"],
   "icons": [
     {
-      "src": "/assets/app-icon.svg",
-      "sizes": "any",
-      "type": "image/svg+xml",
+      "src": "/assets/app-icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/assets/app-icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
       "purpose": "any"
     }
   ]
