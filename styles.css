@@ -838,3 +838,28 @@ img { display: block; max-width: 100%; }
   .install-help, .login-credit { display: none; }
   .demo-footnote { margin-top: 6px; padding-top: 6px; }
 }
+
+/* Perfis de demonstração compactos para a tela de login sem rolagem. */
+.demo-login-profiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 0 0 4px; }
+.demo-login-profile { min-width: 0; min-height: 54px; display: flex; align-items: center; gap: 9px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 13px; color: var(--ink); background: #fff; text-align: left; cursor: pointer; transition: border-color .18s ease, box-shadow .18s ease, transform .18s ease; }
+.demo-login-profile:hover, .demo-login-profile[aria-pressed="true"] { border-color: rgba(195,36,56,.55); box-shadow: 0 8px 20px rgba(34,40,44,.08); }
+.demo-login-profile:hover { transform: translateY(-1px); }
+.demo-login-icon { width: 32px; height: 32px; flex: 0 0 auto; display: grid; place-items: center; border-radius: 10px; background: rgba(195,36,56,.08); }
+.demo-login-icon .icon { width: 21px; height: 21px; }
+.demo-login-profile strong, .demo-login-profile small { display: block; }
+.demo-login-profile strong { font-size: 13px; line-height: 1.25; }
+.demo-login-profile small { margin-top: 2px; color: var(--slate); font-size: 10px; line-height: 1.2; }
+.demo-access-note { min-height: 15px; margin: 0 0 7px; color: var(--slate); font-size: 11px; line-height: 1.35; }
+@media (max-width: 720px) {
+  .demo-login-profiles { gap: 7px; }
+  .demo-login-profile { min-height: 48px; padding: 7px 8px; gap: 7px; }
+  .demo-login-icon { width: 29px; height: 29px; }
+  .demo-login-profile strong { font-size: 12px; }
+  .demo-login-profile small { font-size: 9px; }
+}
+@media (max-width: 720px) and (max-height: 740px) {
+  .demo-login-profiles { gap: 5px; }
+  .demo-login-profile { min-height: 42px; padding: 5px 7px; }
+  .demo-login-icon { width: 26px; height: 26px; }
+  .demo-access-note { margin-bottom: 4px; font-size: 10px; }
+}

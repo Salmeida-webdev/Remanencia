@@ -25,7 +25,7 @@ O Worker usa o binding `DB` para o D1 e `EVIDENCE` para o R2. Os nomes e o ID do
 
 O banco existente foi criado com `worker/migrations/0001_initial_schema.sql`. A migração `0002_auth_and_storage.sql` acrescenta autenticação, sessões, auditoria, nota de revisão e metadados para fotos privadas. Os arquivos com nomes, endereços e registros de visita não são publicados no repositório; dados do ambiente de produção permanecem no D1.
 
-Não armazene senhas, tokens de sessão nem hashes de credenciais em arquivos versionados. O primeiro acesso administrativo é provisionado diretamente no D1 pelo operador. Senhas são derivadas com PBKDF2 e sal aleatório; sessões armazenam apenas o hash do token.
+Credenciais de produção nunca devem ser versionadas. A carga SQL de demonstração inclui somente hashes PBKDF2 de uma senha pública e restrita aos perfis fictícios. O primeiro acesso administrativo é provisionado diretamente no D1 pelo operador. Senhas são derivadas com PBKDF2 e sal aleatório; sessões armazenam apenas o hash do token.
 
 ## Acesso e permissões
 
@@ -38,3 +38,10 @@ Não armazene senhas, tokens de sessão nem hashes de credenciais em arquivos ve
 ## Publicação
 
 A Netlify executa `npm run build` e publica `dist/`. O Worker é publicado separadamente pela configuração declarada em `worker/wrangler.toml`. Faça a migração e a configuração da infraestrutura antes da publicação do site.
+
+
+## Perfis de demonstração
+
+A tela de login oferece dois atalhos públicos: supervisão e campo. Ambos preenchem a senha compartilhada de demonstração Segundo@12. Eles usam somente o Worker remanencia-demo-api, o D1 remanencia-demo e o bucket privado remanencia-demo-evidence, com registros fictícios; a conta administradora e os dados de produção ficam no serviço original.
+
+Os e-mails demonstrativos são supervisao@demo.remanencia.test e campo@demo.remanencia.test. Não use esses perfis para dados reais. A configuração reproduzível está em worker/wrangler.demo.toml e os registros iniciais em worker/demo-seed.sql.

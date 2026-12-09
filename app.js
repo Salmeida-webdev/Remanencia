@@ -5,6 +5,8 @@ const DB_NAME = "remanencia-local";
 const DB_VERSION = 1;
 const STORE_NAMES = ["visits", "clients", "technicians", "supervisors", "queue", "meta"];
 const API_BASE = (window.REMANENCIA_CONFIG && window.REMANENCIA_CONFIG.apiBase || "").replace(/\/+$/, "");
+const DEMO_API_BASE = (window.REMANENCIA_CONFIG && window.REMANENCIA_CONFIG.demoApiBase || "").replace(/\/+$/, "");
+const DEMO_PASSWORD = "Segundo@12";
 
 const state = {
   role: null,
@@ -23,6 +25,7 @@ const state = {
   installPrompt: null,
   lastSave: "",
   token: null,
+  apiBase: API_BASE,
   currentUser: null,
   remoteVisitIds: new Set(),
   managedUsers: [],
@@ -367,6 +370,12 @@ function renderLogin() {
   const installControl = state.installPrompt
     ? '<button class="btn btn-primary btn-full install-cta" type="button" data-action="install-app">' + icon("download") + " Instalar no aparelho</button>"
     : '<p class="install-help">Para instalar, use o menu do navegador.</p>';
+  const demoProfiles = DEMO_API_BASE
+    ? '<div class="demo-login-profiles" role="group" aria-label="Perfis de demonstração">' +
+      '<button class="demo-login-profile" type="button" data-action="demo-profile" data-email="supervisao@demo.remanencia.test" aria-pressed="false"><span class="demo-login-icon">' + icon("review") + '</span><span><strong>Supervisão</strong><small>Demonstração</small></span></button>' +
+      '<button class="demo-login-profile" type="button" data-action="demo-profile" data-email="campo@demo.remanencia.test" aria-pressed="false"><span class="demo-login-icon">' + icon("tool") + '</span><span><strong>Campo</strong><small>Demonstração</small></span></button>' +
+      '</div><p class="demo-access-note" id="demo-access-note" aria-live="polite">Clique em um perfil para preencher o acesso.</p>'
+    : "";
   root.innerHTML = '<main class="login-screen"><div class="login-layout">' +
     '<section class="login-story" aria-label="Rotina técnica de campo"><div class="login-story-content">' +
     '<p class="login-story-kicker">ROTINA TÉCNICA DE CAMPO</p><h2>O trabalho acontece.<br>O registro acompanha.</h2>' +
@@ -375,12 +384,12 @@ function renderLogin() {
     '</div></section><section class="login-panel">' +
     '<div class="login-panel-head"><img class="brand-lockup" src="/assets/remanencia-logo.png" alt="Remanência"><a class="login-product-link" href="/">Voltar ao produto</a></div>' +
     '<div class="login-intro"><p class="eyebrow">ACESSO AO SISTEMA</p><h2>Entre na sua conta.</h2>' +
-    '<p>Use as credenciais vinculadas ao seu perfil.</p></div>' +
+    '<p>Use uma conta de produção ou selecione um perfil demonstrativo.</p></div>' + demoProfiles +
     '<form class="login-form" id="login-form" autocomplete="on">' +
     '<label class="field-label" for="login-email">E-mail</label><input class="text-area" id="login-email" name="email" type="email" autocomplete="username" inputmode="email" maxlength="254" placeholder="voce@empresa.com.br" required>' +
     '<label class="field-label" for="login-password">Senha</label><input class="text-area" id="login-password" name="password" type="password" autocomplete="current-password" maxlength="128" placeholder="Digite sua senha" required>' +
     '<div class="login-error" id="login-error" role="alert" aria-live="assertive"></div>' +
-    '<button class="btn btn-primary btn-full" type="submit">Entrar com segurança</button></form>' + installControl + '<p class="demo-footnote"><strong>Nota:</strong> registros e imagens iniciais são ilustrativos.</p>' +
+    '<button class="btn btn-primary btn-full" type="submit">Entrar com segurança</button></form>' + installControl + '<p class="demo-footnote"><strong>Nota:</strong> perfis demonstrativos usam dados fictícios em um banco separado.</p>' +
     '<div class="login-credit">Desenvolvido por LMX Soluções Digitais/Segundo Almeida</div></section></div></main>';
 }
 
@@ -428,7 +437,7 @@ async function hydrateProtectedEvidence() {
       return;
     }
     try {
-      const response = await fetch(API_BASE + "/api/evidence/" + encodeURIComponent(id), {
+      const response = await fetch((state.apiBase || API_BASE) + "/api/evidence/" + encodeURIComponent(id), {
         headers: { Authorization: "Bearer " + state.token }, cache: "no-store"
       });
       if (!response.ok) return;
@@ -853,7 +862,8 @@ function normalizeBootstrap(data) {
 }
 
 async function apiRequest(path, options = {}) {
-  if (!API_BASE) throw new Error("A conexão com o serviço não está configurada.");
+  const base = state.apiBase || API_BASE;
+  if (!base) throw new Error("A conexão com o serviço não está configurada.");
   const headers = new Headers(options.headers || {});
   headers.set("Accept", "application/json");
   if (options.body != null && typeof options.body !== "string") {
@@ -863,7 +873,7 @@ async function apiRequest(path, options = {}) {
   if (state.token && options.auth !== false) headers.set("Authorization", "Bearer " + state.token);
   const requestOptions = { method: options.method || "GET", headers, cache: "no-store", body: options.body };
   if (requestOptions.method === "GET" || requestOptions.method === "HEAD") delete requestOptions.body;
-  const response = await fetch(API_BASE + path, requestOptions);
+  const response = await fetch(base + path, requestOptions);
   let data = {};
   if (response.headers.get("content-type")?.includes("application/json")) {
     try { data = await response.json(); } catch { data = {}; }
@@ -955,6 +965,7 @@ async function clearLocalSession() {
   state.role = null;
   state.userId = null;
   state.token = null;
+  state.apiBase = API_BASE;
   state.currentUser = null;
   state.currentVisitId = null;
   state.remoteVisitIds = new Set();
@@ -1202,13 +1213,14 @@ async function setSession(user, token) {
     await clearAccountData();
   }
   state.token = token;
+  state.apiBase = state.apiBase || API_BASE;
   state.currentUser = user;
   state.role = user.role;
   state.userId = user.role === "technician" ? user.technicianId : (user.profileId || user.id);
   state.view = "dashboard";
   state.currentVisitId = null;
   state.filters = { range: "today", status: "all", priority: "all", query: "" };
-  await dbSetMeta("session", { token, user });
+  await dbSetMeta("session", { token, user, apiBase: state.apiBase });
 }
 
 function defaultChecklist(category, visitId) {
@@ -1409,6 +1421,18 @@ root.addEventListener("click", async event => {
   const action = actionButton.dataset.action;
   const visitId = actionButton.dataset.id;
   try {
+    if (action === "demo-profile") {
+      const email = document.getElementById("login-email");
+      const password = document.getElementById("login-password");
+      if (!DEMO_API_BASE || !email || !password) return;
+      state.apiBase = DEMO_API_BASE;
+      email.value = actionButton.dataset.email || "";
+      password.value = DEMO_PASSWORD;
+      root.querySelectorAll(".demo-login-profile").forEach(button => button.setAttribute("aria-pressed", button === actionButton ? "true" : "false"));
+      const note = document.getElementById("demo-access-note");
+      if (note) note.textContent = "E-mail e senha de demonstração preenchidos.";
+      return;
+    }
     if (action === "logout") {
       await clearLocalSession();
       history.replaceState({}, "", "/?login=1");
@@ -1542,6 +1566,15 @@ root.addEventListener("click", async event => {
 
 root.addEventListener("input", event => {
   const target = event.target;
+  if (target.id === "login-email") {
+    state.apiBase = API_BASE;
+    const password = document.getElementById("login-password");
+    if (password) password.value = "";
+    root.querySelectorAll(".demo-login-profile").forEach(button => button.setAttribute("aria-pressed", "false"));
+    const note = document.getElementById("demo-access-note");
+    if (note) note.textContent = "Digite as credenciais da sua conta de produção.";
+    return;
+  }
   if (target.dataset.filter === "query") {
     state.filters.query = target.value;
     rerenderFilterAndRestoreFocus(target);
@@ -1702,6 +1735,7 @@ async function initialize() {
     state.persistGranted = await dbMeta("persistGranted", false);
     const session = await dbMeta("session", null);
     if (session && session.token && session.user && session.user.id) {
+      state.apiBase = session.apiBase === DEMO_API_BASE ? DEMO_API_BASE : API_BASE;
       state.token = session.token;
       state.currentUser = session.user;
       state.role = session.user.role;
@@ -1713,7 +1747,7 @@ async function initialize() {
           state.currentUser = current.user;
           state.role = current.user.role;
           state.userId = current.user.role === "technician" ? current.user.technicianId : (current.user.profileId || current.user.id);
-          await dbSetMeta("session", { token: state.token, user: current.user });
+          await dbSetMeta("session", { token: state.token, user: current.user, apiBase: state.apiBase });
           await loadRemoteData();
           await syncPendingQueue({ silent: true });
         } catch (error) {

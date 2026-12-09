@@ -1,4 +1,4 @@
-const CACHE = "remanencia-shell-v12";
+const CACHE = "remanencia-shell-v13";
 const ICON_ASSETS = [
   "calendar", "map", "check", "clipboard", "cloud", "wifi", "offline", "search", "export", "plus",
   "camera", "alert", "back", "home", "list", "review", "user", "send", "spark", "building", "shield",
@@ -7,8 +7,8 @@ const ICON_ASSETS = [
 const SHELL = [
   "/",
   "/index.html",
-  "/styles.css?v=10",
-  "/app.js?v=12",
+  "/styles.css?v=11",
+  "/app.js?v=13",
   "/config.js",
   "/manifest.webmanifest",
   "/assets/remanencia-logo.png",

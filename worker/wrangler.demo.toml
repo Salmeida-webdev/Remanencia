@@ -1,0 +1,16 @@
+name = "remanencia-demo-api"
+main = "index.js"
+compatibility_date = "2026-12-09"
+workers_dev = true
+
+[vars]
+ALLOWED_ORIGINS = "https://remanencia.netlify.app,http://localhost:5173,http://127.0.0.1:5173"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "remanencia-demo"
+database_id = "fd5bd04f-d887-477a-b302-5a562dd420cd"
+
+[[r2_buckets]]
+binding = "EVIDENCE"
+bucket_name = "remanencia-demo-evidence"
